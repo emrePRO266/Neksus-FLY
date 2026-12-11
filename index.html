@@ -2347,7 +2347,7 @@
             const SUPABASE_URL = 'https://ouizuecakrkvutfsjgfd.supabase.co';
             const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Msky1IA-A45adDDM-mwlEg_KZ3PiE6G';
             const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-            let sbUser = null, profileData = null, roomChannel = null, friendChannel = null;
+            let sbUser = null, profileData = null, roomChannel = null, friendChannel = null, roomRemotePlayers = {}, lastRoomBroadcastAt = 0;
             let authMode = 'login';
             const THEMES = [{
                 id: 'nature',
@@ -3227,7 +3227,15 @@
                     if (authMode === 'signup') {
                         const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
                         if (error) throw error;
-                        if (!data.session) { authError('Hesabın oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra giriş yap.'); return; }
+                        if (!data.session) {
+                            authMode = 'login';
+                            $('authUsername').closest('.field').classList.add('hidden');
+                            $('authSubmit').textContent = 'Giriş yap →';
+                            $('authModeText').textContent = 'Hesabın yok mu?';
+                            $('authModeButton').textContent = 'Yeni hesap oluştur';
+                            authError('Hesabın oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra giriş yap.');
+                            return;
+                        }
                     } else {
                         const { error } = await sb.auth.signInWithPassword({ email, password });
                         if (error) throw error;
@@ -3254,6 +3262,7 @@
                 if (!friendChannel) {
                     friendChannel = sb.channel('friend-requests:' + user.id)
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'friend_requests', filter: 'addressee_id=eq.' + user.id }, () => loadFriends())
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'friend_requests', filter: 'requester_id=eq.' + user.id }, () => loadFriends())
                         .subscribe();
                 }
             }
@@ -4898,6 +4907,25 @@
                     updateMobAI(g, now, w, h);
                 }
                 drawScene(c, g.project, g);
+                if (activeParty && roomChannel && g.project.type !== 'Quiz') {
+                    if (now - lastRoomBroadcastAt > 90) {
+                        lastRoomBroadcastAt = now;
+                        roomChannel.send({ type: 'broadcast', event: 'player:state', payload: {
+                            user_id: sbUser.id, username: currentUser,
+                            x: g.x / Math.max(1, w), y: g.y / Math.max(1, h), facing: g.facing || 1
+                        }});
+                    }
+                    const ctx = c.getContext('2d');
+                    Object.values(roomRemotePlayers).forEach(remote => {
+                        if (typeof remote.x !== 'number' || typeof remote.y !== 'number') return;
+                        const rx = remote.x * w, ry = remote.y * h;
+                        ctx.save();
+                        drawPlayer(ctx, rx, ry, g.project.type === '3D', null, remote.facing || 1);
+                        ctx.fillStyle = '#ffffff'; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+                        ctx.fillText(String(remote.username || 'Oyuncu').slice(0, 20), rx, ry - 48);
+                        ctx.restore();
+                    });
+                }
                 updateCombatHud();
                 animFrame = requestAnimationFrame(gameLoop)
             }
@@ -5111,7 +5139,7 @@
             }
             async function activateRoom(room, project) {
                 if (roomChannel) { await sb.removeChannel(roomChannel); roomChannel = null; }
-                activeParty = { roomId: room.id, project: project || room.project, code: room.code, players: [], local: false };
+                activeParty = { roomId: room.id, project: project || room.project, code: room.code, players: [], local: false }; roomRemotePlayers = {}; lastRoomBroadcastAt = 0;
                 $('activePartyPanel').classList.remove('hidden'); $('activePartyTitle').textContent = 'Oda ' + room.code;
                 $('activePartyText').textContent = 'Canlı bağlantı kuruluyor…';
                 await refreshRoomPlayers();
@@ -5123,6 +5151,9 @@
                     })
                     .on('broadcast', { event: 'project:update' }, ({ payload }) => {
                         if (payload?.project) { activeParty.project = payload.project; $('activePartyText').textContent = 'Oda projesi güncellendi.'; }
+                    })
+                    .on('broadcast', { event: 'player:state' }, ({ payload }) => {
+                        if (payload?.user_id && payload.user_id !== sbUser.id) roomRemotePlayers[payload.user_id] = payload;
                     })
                     .subscribe(async status => {
                         if (status === 'SUBSCRIBED') {
@@ -5216,7 +5247,7 @@
                 $('partyPlayers').innerHTML = names.length ? names.map(n => '<span class="tag">● ' + escapeHtml(n) + '</span>').join('') : '<span class="tag">Oyuncu bekleniyor</span>';
             }
             async function leaveParty(showMessage=true) {
-                const old = activeParty; activeParty = null;
+                const old = activeParty; activeParty = null; roomRemotePlayers = {};
                 if (roomChannel) { await sb.removeChannel(roomChannel); roomChannel = null; }
                 if (old && sbUser) await sb.from('game_room_players').delete().eq('room_id', old.roomId).eq('user_id', sbUser.id);
                 $('activePartyPanel').classList.add('hidden');

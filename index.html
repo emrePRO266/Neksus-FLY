@@ -4988,14 +4988,14 @@
                     return
                 }
                 localStorage.setItem(LS.server, val);
-                $('serverUrl').value = val;
-                $('settingsServerUrl').value = val;
+                if ($('serverUrl')) $('serverUrl').value = val;
+                if ($('settingsServerUrl')) $('settingsServerUrl').value = val;
                 updateServerStatus();
                 showToast(val ? 'Sunucu adresi kaydedildi.' : 'Sunucu adresi temizlendi.');
             }
             function updateServerStatus() {
                 const url = serverUrl();
-                $('serverDot').classList.toggle('on', !!url);                $('serverStatusText').textContent = url ? 'Sunucu ayarlı' : 'Yerel mod';
+                $('serverDot').classList.toggle('on', !!url || !!sbUser);                $('serverStatusText').textContent = sbUser ? 'Supabase bağlı' : url ? 'Sunucu ayarlı' : 'Yerel mod';
                 if ($('serverUrl'))
                     $('serverUrl').value = url;
                 if ($('settingsServerUrl'))
@@ -5145,7 +5145,8 @@
                 await refreshRoomPlayers();
                 roomChannel = sb.channel('room:' + room.id, { config: { private: true, presence: { key: sbUser.id } } })
                     .on('presence', { event: 'sync' }, () => {
-                        const state = roomChannel.presenceState(), names = [];
+                        const state = roomChannel.presenceState(), names = [], activeIds = Object.keys(state);
+                        Object.keys(roomRemotePlayers).forEach(id => { if (!activeIds.includes(id)) delete roomRemotePlayers[id]; });
                         Object.values(state).forEach(items => items.forEach(item => { if (item.username) names.push(item.username); }));
                         activeParty.players = [...new Set(names)]; renderPartyPlayers();
                     })

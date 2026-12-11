@@ -4442,7 +4442,7 @@ Sunucudan: { type: "project:update", project }</pre>
                     if(g.x+11*dpr>ox-half && g.x-11*dpr<ox+half && oldFoot<=top+12*dpr && g.y>=top && g.vy>=0) {
                         g.y=top; g.vy=0; g.grounded=true;
                         if(type==='spring' && now>(g.springLockUntil||0)) { g.vy=-650*dpr; g.grounded=false; g.springLockUntil=now+650; $('gameStatus').textContent='Yaylı platform seni yukarı fırlattı!'; }
-                        else if(type==='gear) { g.x+=dx; g.ridingGear=o.id; $('gameStatus').textContent='Dişli platform seni taşıyor!'; }
+                        else if(type==='gear') { g.x+=dx; g.ridingGear=o.id; $('gameStatus').textContent='Dişli platform seni taşıyor!'; }
                     }
                 }
                 for(const o of objects) {

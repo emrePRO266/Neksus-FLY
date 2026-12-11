@@ -2194,82 +2194,27 @@
                     </section>
                     <section class="page" id="page-party">
                         <div class="section-head" style="margin-top:0">
-                            <div>
-                                <div class="eyebrow">CO-OP / MULTIPLAYER</div>
-                                <h2 style="font-size:27px;margin-top:8px">Arkadaşınla oyna</h2>
-                                <p>Bir proje için parti oluştur veya arkadaşının parti koduyla onun oyununa bağlan.</p>
-                            </div>
+                            <div><div class="eyebrow">ARKADAŞLAR / ÇEVRİM İÇİ</div><h2 style="font-size:27px;margin-top:8px">Arkadaşlarınla oyna</h2><p>Arkadaş ekle, istekleri yönet ve en fazla 4 kişilik oyun odası kur.</p></div>
                         </div>
                         <div class="server-card">
-                            <h3>Sunucu bağlantısı</h3>
-                            <p>Sunucu adresi eklersen arkadaşın farklı cihazdan gerçek zamanlı bağlanabilir. Adres boşken Neksus Fly yine bir yerel test kodu verir; bu kod yalnızca aynı tarayıcı/profilde çalışır, internet üzerinden arkadaşına ulaşmaz.</p>
-                            <div class="field">
-                                <label>Sunucu adresin (ör. https://oyun-sunucun.com)</label>
-                                <input class="server-input" id="serverUrl" placeholder="https://..."/>
-                            </div>
-                            <button class="btn btn-primary" onclick="saveServerUrl()">Sunucuyu kaydet ve dene</button>
-                            <span id="serverCheck" class="tiny" style="margin-left:10px"></span>
-                            <div class="notice" style="margin-top:16px">
-                                Bu HTML şu uç noktaları bekler: <b>POST /api/party/create</b>, <b>POST /api/party/join</b> ve gerçek zamanlı eşitleme için <b>WebSocket /ws</b>. Sunucuda kullanıcı doğrulaması ve oda kodu kontrolü yapılmalıdır.
-                            </div>
-                            <details style="margin-top:12px;color:#b9c7e5;font-size:11px">
-                                <summary style="cursor:pointer;font-weight:800">Sunucu geliştiricisi için bağlantı biçimi</summary>
-                                <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#090f1b;border:1px solid #283550;padding:12px;border-radius:10px;color:#b9d6ff;line-height:1.5">POST /api/party/create
-İstek: { playerName, project }
-Yanıt: { code: "FLY8K2", roomId: "oda-id" }
-
-POST /api/party/join
-İstek: { code, playerName }
-Yanıt: { roomId: "oda-id", project: { ...proje } }
-
-WebSocket: /ws?room=oda-id&name=Oyuncu
-İstemciden: { type: "player:hello", name }
-İstemciden: { type: "project:update", project }
-Sunucudan: { type: "players", players: ["Ada", "Deniz"] }
-Sunucudan: { type: "player:join", name }
-Sunucudan: { type: "player:leave", name }
-Sunucudan: { type: "project:update", project }</pre>
-                                <p style="margin:8px 0 0">Sunucun HTTPS kullanıyorsa WebSocket tarafında otomatik olarak WSS denenir. Üretimde kimlik doğrulama belirteci, oda yetkileri ve mesaj boyutu sınırı ekle.</p>
-                            </details>
+                            <h3>Arkadaş ekle</h3><p>Arkadaşının Neksus Fly kullanıcı adını yaz. E-posta adresleri gizli kalır.</p>
+                            <div class="field"><label>Kullanıcı adı</label><input id="friendUsername" maxlength="24" placeholder="Arkadaşının kullanıcı adı"/></div>
+                            <button class="btn btn-primary" onclick="addFriend()">＋ Arkadaşlık isteği gönder</button><div id="friendStatus" class="tiny" style="margin-top:10px"></div>
                         </div>
-                        <div class="party-grid">
-                            <div class="party-box">
-                                <div class="eyebrow">PARTİ OLUŞTUR</div>
-                                <h3>Oyunun için oda aç</h3>
-                                <p>Önce projelerinden birini seç. Sunucun bir parti kodu oluşturur; kodu arkadaşına gönder.</p>
-                                <div class="field">
-                                    <label>Paylaşılacak proje</label>
-                                    <select id="partyProject"></select>
-                                </div>
-                                <button class="btn btn-primary" onclick="createParty()">＋ Parti oluştur</button>
-                                <div id="createdParty" class="hidden">
-                                    <div class="party-code" id="createdCode">------</div>
-                                    <button class="btn btn-soft btn-small" onclick="copyPartyCode()">▣ Kodu kopyala</button>
-                                    <span class="tiny" id="partyCreateInfo" style="display:block;margin-top:9px"></span>
-                                </div>
-                            </div>
-                            <div class="party-box">
-                                <div class="eyebrow">PARTİYE KATIL</div>
-                                <h3>Arkadaşının dünyasına gir</h3>
-                                <p>Arkadaşının verdiği parti kodunu yaz. Sunucu oyunun proje verilerini sana iletir.</p>
-                                <div class="field">
-                                    <label>6-10 karakterli parti kodu</label>
-                                    <input id="joinCode" maxlength="10" placeholder="Örn. FLY8K2" style="text-transform:uppercase;letter-spacing:.15em"/>
-                                </div>
-                                <button class="btn btn-soft" onclick="joinParty()">↗ Partiye bağlan</button>
+                        <div class="party-grid" style="margin-top:16px">
+                            <div class="party-box"><div class="eyebrow">ARKADAŞLARIN</div><h3>Arkadaş listem</h3><div id="friendsList" class="pill-grid"><span class="tag">Yükleniyor…</span></div></div>
+                            <div class="party-box"><div class="eyebrow">GELEN İSTEKLER</div><h3>Arkadaşlık istekleri</h3><div id="friendRequests" class="pill-grid"><span class="tag">Yükleniyor…</span></div></div>
+                        </div>
+                        <div class="server-card" style="margin-top:16px">
+                            <h3>Çevrim içi oyun odası</h3><p>Bir proje seçip oda oluştur. Arkadaşların 6 karakterli kodla katılabilir. Her odada en fazla 4 kişi bulunabilir.</p>
+                            <div class="party-grid">
+                                <div class="party-box"><div class="eyebrow">ODA OLUŞTUR</div><h3>Yeni oda aç</h3><div class="field"><label>Paylaşılacak proje</label><select id="partyProject"></select></div><button class="btn btn-primary" onclick="createParty()">＋ Oda oluştur</button><div id="createdParty" class="hidden"><div class="party-code" id="createdCode">------</div><button class="btn btn-soft btn-small" onclick="copyPartyCode()">▣ Kodu kopyala</button><span class="tiny" id="partyCreateInfo" style="display:block;margin-top:9px"></span></div></div>
+                                <div class="party-box"><div class="eyebrow">ODAYA KATIL</div><h3>Arkadaşının odasına gir</h3><div class="field"><label>6 karakterli oda kodu</label><input id="joinCode" maxlength="6" placeholder="Örn. FLY8K2" style="text-transform:uppercase;letter-spacing:.15em"/></div><button class="btn btn-soft" onclick="joinParty()">↗ Odaya katıl</button></div>
                             </div>
                         </div>
                         <div id="activePartyPanel" class="server-card hidden" style="margin-top:16px">
-                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
-                                <div>
-                                    <div class="eyebrow">BAĞLANTIN AÇIK</div>
-                                    <h3 id="activePartyTitle" style="margin-top:6px">Parti</h3>
-                                </div>
-                                <button class="btn btn-danger btn-small" onclick="leaveParty()">Partiden ayrıl</button>
-                            </div>
-                            <p id="activePartyText">Oda bağlantısı hazır.</p>
-                            <div id="partyPlayers" class="pill-grid"></div>
-                            <button class="btn btn-primary btn-small" style="margin-top:14px" onclick="playPartyProject()">▶ Arkadaşınla oyna</button>
+                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="eyebrow">ODA BAĞLANTISI AÇIK</div><h3 id="activePartyTitle" style="margin-top:6px">Oda</h3></div><button class="btn btn-danger btn-small" onclick="leaveParty()">Odadan ayrıl</button></div>
+                            <p id="activePartyText">Oda bağlantısı hazırlanıyor…</p><div id="partyPlayers" class="pill-grid"></div><button class="btn btn-primary btn-small" style="margin-top:14px" onclick="playPartyProject()">▶ Projeyi aç</button>
                         </div>
                     </section>
                     <section class="page" id="page-settings">
@@ -2295,7 +2240,7 @@ Sunucudan: { type: "project:update", project }</pre>
                             <button class="btn btn-primary" onclick="saveServerUrl(true)">Adresi kaydet</button>
                             <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
                             <h3>Yerel kayıtlar</h3>
-                            <p id="localDataInfo">Projelerin bu tarayıcıda saklanır.</p>
+                            <p id="localDataInfo">Projelerin bu tarayıcıda saklanır. Hesap ve arkadaşlık bilgilerin Supabase üzerinde tutulur.</p>
                             <button class="btn btn-danger btn-small" onclick="deleteAllProjects()">Bu hesaptaki tüm projeleri sil</button>
                         </div>
                     </section>
@@ -2311,35 +2256,27 @@ Sunucudan: { type: "project:update", project }</pre>
                 <h1>
                     <span class="gradient-text">NEKSUS FLY</span>
                 </h1>
-                <p>İsmini ve şifreni kullanarak hesabına gir. Projelerin hesabınla birlikte hatırlansın.</p>
+                <p>E-posta adresinle güvenli şekilde giriş yap veya yeni hesap oluştur.</p>
                 <div id="authError" class="auth-error hidden"></div>
-                <div id="lockPanel" class="hidden">
-                    <div class="notice warn">Bu hesap için 5 yanlış şifre denemesi yapıldı. Güvenlik kilidi 24 saat sonra açılır.</div>
-                    <div class="lock-clock" id="lockCountdown">24:00:00</div>
-                    <button class="btn btn-soft" type="button" onclick="toggleSpecialCode()">🔑 Özel kod</button>
-                    <div id="specialCodeForm" class="hidden" style="margin-top:14px">
-                        <div class="field">
-                            <label>Özel kilit açma kodu</label>
-                            <input id="specialCodeInput" type="password" autocomplete="off" placeholder="Özel kodu gir" onkeydown="if(event.key==='Enter')redeemSpecialCode()"/>
-                        </div>
-                        <button class="btn btn-primary" type="button" onclick="redeemSpecialCode()">Kilidi aç</button>
-                        <div id="specialCodeError" class="auth-error hidden" style="margin-top:10px"></div>
-                    </div>
-                </div>
                 <div id="authForm">
                     <div class="field">
-                        <label>İsim / kullanıcı adı</label>
+                        <label>Kullanıcı adı</label>
                         <input id="authUsername" maxlength="24" autocomplete="username" placeholder="Oyuncu adını yaz"/>
                     </div>
                     <div class="field">
-                        <label>Şifre</label>
-                        <input id="authPassword" type="password" autocomplete="current-password" placeholder="Şifreni yaz" onkeydown="if(event.key==='Enter')authenticate()"/>
+                        <label>E-posta</label>
+                        <input id="authEmail" type="email" autocomplete="email" placeholder="ornek@eposta.com"/>
                     </div>
-                    <button class="btn btn-primary" id="authSubmit" onclick="authenticate()">Giriş yap / Hesap oluştur →</button>
-                    <div class="auth-switch">İlk kez geliyorsan kullanıcı adın ve şifrenle hesap oluşturulur.</div>
+                    <div class="field">
+                        <label>Şifre</label>
+                        <input id="authPassword" type="password" minlength="6" autocomplete="current-password" placeholder="En az 6 karakter" onkeydown="if(event.key==='Enter')authenticate()"/>
+                    </div>
+                    <button class="btn btn-primary" id="authSubmit" onclick="authenticate()">Giriş yap →</button>
+                    <div class="auth-switch" id="authModeText">Hesabın yok mu?</div>
+                    <button class="btn btn-soft btn-small" type="button" style="margin-top:8px" onclick="toggleAuthMode()" id="authModeButton">Yeni hesap oluştur</button>
                 </div>
                 <div class="account-foot">
-                    5 yanlış şifre denemesinde hesap 24 saat kilitlenir.<br>Bu sürüm yerel prototiptir; gerçek güvenlik için sunucu tarafı hesap doğrulaması gerekir.
+                    Hesap güvenliği Supabase Auth tarafından sağlanır. Şifreni kimseyle paylaşma.
                 </div>
             </div>
         </div>
@@ -2404,8 +2341,14 @@ Sunucudan: { type: "project:update", project }</pre>
             </div>
         </div>
         <div class="toast" id="toast"></div>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script>
             'use strict';
+            const SUPABASE_URL = 'https://ouizuecakrkvutfsjgfd.supabase.co';
+            const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Msky1IA-A45adDDM-mwlEg_KZ3PiE6G';
+            const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+            let sbUser = null, profileData = null, roomChannel = null, friendChannel = null;
+            let authMode = 'login';
             const THEMES = [{
                 id: 'nature',
                 name: 'Doğa',
@@ -3264,88 +3207,70 @@ Sunucudan: { type: "project:update", project }</pre>
                 showToast('Özel kod kabul edildi! 24 saatlik kilit kaldırıldı. Şifrenle giriş yapabilirsin.');
                 $('authPassword').focus()
             }
-            async function authenticate() {
-                const name = slug($('authUsername').value)
-                  , password = $('authPassword').value;
-                if (!name || !password) {
-                    authError('İsim ve şifre alanlarını doldur.');
-                    return
-                }
-                const lock = checkLock(name);
-                if (lock) {
-                    startLockCountdown(lock);
-                    return
-                }
-                const all = accounts();
-                let rec = all[name];
-                if (!rec) {
-                    if (password.length < 4) {
-                        authError('Şifre en az 4 karakter olmalı.');
-                        return
-                    }
-                    const salt = makeId();
-                    rec = {
-                        salt,
-                        hash: await hashPassword(password, salt),
-                        fails: 0,
-                        lockedUntil: 0,
-                        createdAt: Date.now()
-                    };
-                    all[name] = rec;
-                    saveAccounts(all);
-                    showToast('Hesabın oluşturuldu!')
-                } else {
-                    const attempt = await hashPassword(password, rec.salt);
-                    if (attempt !== rec.hash) {
-                        rec.fails = (rec.fails || 0) + 1;
-                        if (rec.fails >= 5) {
-                            rec.fails = 0;
-                            rec.lockedUntil = Date.now() + 24 * 60 * 60 * 1000;
-                            all[name] = rec;
-                            saveAccounts(all);
-                            authError('5 kez yanlış şifre girildi. Hesap 24 saat kilitlendi.');
-                            startLockCountdown(rec.lockedUntil);
-                            return
-                        }
-                        all[name] = rec;
-                        saveAccounts(all);
-                        authError('Şifre yanlış. Kalan deneme hakkı: ' + (5 - rec.fails));
-                        return
-                    }
-                    rec.fails = 0;
-                    rec.lockedUntil = 0;
-                    all[name] = rec;
-                    saveAccounts(all)
-                }
-                currentUser = name;
-                localStorage.setItem(LS.session, name);
-                localStorage.setItem(LS.last, name);
-                $('authModal').classList.add('hidden');
-                $('authPassword').value = '';
-                updateAccountUI();
-                renderAll();
-            }
-            function authError(msg) {
-                $('authError').textContent = msg;
-                $('authError').classList.remove('hidden')
-            }
-            function logout() {
-                if (!currentUser)
-                    return;
-                currentUser = '';
-                localStorage.removeItem(LS.session);
-                $('authModal').classList.remove('hidden');
-                $('authUsername').value = localStorage.getItem(LS.last) || '';
-                $('authPassword').value = '';
-                $('authForm').classList.remove('hidden');
-                $('lockPanel').classList.add('hidden');
+            function toggleAuthMode() {
+                authMode = authMode === 'login' ? 'signup' : 'login';
+                $('authSubmit').textContent = authMode === 'login' ? 'Giriş yap →' : 'Hesap oluştur →';
+                $('authModeText').textContent = authMode === 'login' ? 'Hesabın yok mu?' : 'Zaten hesabın var mı?';
+                $('authModeButton').textContent = authMode === 'login' ? 'Yeni hesap oluştur' : 'Giriş ekranına dön';
+                $('authUsername').closest('.field').classList.toggle('hidden', authMode === 'login');
+                $('authPassword').setAttribute('autocomplete', authMode === 'login' ? 'current-password' : 'new-password');
                 $('authError').classList.add('hidden');
-                clearInterval(lockTimer)
+            }
+            function authError(msg) { $('authError').textContent = msg; $('authError').classList.remove('hidden'); }
+            async function authenticate() {
+                const username = slug($('authUsername').value), email = $('authEmail').value.trim().toLowerCase(), password = $('authPassword').value;
+                $('authError').classList.add('hidden');
+                if (!email || !password || (authMode === 'signup' && !username)) return authError('Gerekli alanları doldur.');
+                if (password.length < 6) return authError('Şifre en az 6 karakter olmalı.');
+                $('authSubmit').disabled = true;
+                try {
+                    if (authMode === 'signup') {
+                        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+                        if (error) throw error;
+                        if (!data.session) { authError('Hesabın oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra giriş yap.'); return; }
+                    } else {
+                        const { error } = await sb.auth.signInWithPassword({ email, password });
+                        if (error) throw error;
+                    }
+                    const { data } = await sb.auth.getSession();
+                    if (data.session) await activateSupabaseUser(data.session.user);
+                } catch (e) { authError(e.message || 'Giriş sırasında hata oluştu.'); }
+                finally { $('authSubmit').disabled = false; }
+            }
+            async function activateSupabaseUser(user) {
+                sbUser = user;
+                let { data: profile, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+                if (error) throw error;
+                if (!profile) {
+                    const desired = slug(user.user_metadata?.username || user.email?.split('@')[0] || 'oyuncu');
+                    const created = await sb.from('profiles').upsert({ id: user.id, username: desired }, { onConflict: 'id' }).select().single();
+                    if (created.error) throw created.error;
+                    profile = created.data;
+                }
+                profileData = profile; currentUser = profile.username;
+                localStorage.setItem(LS.last, currentUser);
+                $('authModal').classList.add('hidden'); $('authPassword').value = '';
+                updateAccountUI(); renderAll(); await loadFriends();
+                if (!friendChannel) {
+                    friendChannel = sb.channel('friend-requests:' + user.id)
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'friend_requests', filter: 'addressee_id=eq.' + user.id }, () => loadFriends())
+                        .subscribe();
+                }
+            }
+            async function logout() {
+                await leaveParty(false);
+                if (friendChannel) { await sb.removeChannel(friendChannel); friendChannel = null; }
+                await sb.auth.signOut();
+                sbUser = null; profileData = null; currentUser = '';
+                $('authModal').classList.remove('hidden'); $('authEmail').value = ''; $('authPassword').value = '';
+                authMode = 'login'; $('authUsername').closest('.field').classList.add('hidden');
+                $('authSubmit').textContent = 'Giriş yap →'; $('authModeText').textContent = 'Hesabın yok mu?';
+                $('authModeButton').textContent = 'Yeni hesap oluştur'; $('authError').classList.add('hidden');
             }
             function updateAccountUI() {
-                $('profileName').textContent = currentUser;
-                $('profileAvatar').textContent = currentUser.slice(0, 1).toLocaleUpperCase('tr-TR');
-                $('settingsUser').textContent = currentUser
+                $('profileName').textContent = currentUser || 'Oyuncu';
+                $('profileAvatar').textContent = (currentUser || 'O').slice(0,1).toLocaleUpperCase('tr-TR');
+                $('settingsUser').textContent = currentUser || '—';
             }
             function projectKey() {
                 return 'nf_projects_' + currentUser
@@ -5073,6 +4998,43 @@ Sunucudan: { type: "project:update", project }</pre>
             function writeLocalParties(value) {
                 localStorage.setItem(LOCAL_PARTY_KEY, JSON.stringify(value))
             }
+
+            async function loadFriends() {
+                if (!sbUser) return;
+                const { data: requests, error } = await sb.from('friend_requests').select('id,requester_id,addressee_id,status,created_at')
+                    .or('requester_id.eq.' + sbUser.id + ',addressee_id.eq.' + sbUser.id).order('created_at', { ascending: false });
+                if (error) { $('friendStatus').textContent = error.message; return; }
+                const incoming = (requests || []).filter(r => r.addressee_id === sbUser.id && r.status === 'pending');
+                const accepted = (requests || []).filter(r => r.status === 'accepted');
+                const ids = [...new Set([...incoming.map(r => r.requester_id), ...accepted.map(r => r.requester_id === sbUser.id ? r.addressee_id : r.requester_id)])];
+                const result = ids.length ? await sb.from('profiles').select('id,username').in('id', ids) : { data: [] };
+                const byId = Object.fromEntries((result.data || []).map(p => [p.id,p]));
+                $('friendsList').innerHTML = accepted.length ? accepted.map(r => { const id = r.requester_id === sbUser.id ? r.addressee_id : r.requester_id; const p = byId[id]; return p ? '<span class="tag">● ' + escapeHtml(p.username) + '</span>' : ''; }).join('') : '<span class="tiny">Henüz arkadaşın yok.</span>';
+                $('friendRequests').innerHTML = incoming.length ? incoming.map(r => '<div class="tag" style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">' + escapeHtml(byId[r.requester_id]?.username || 'Kullanıcı') + ' <button class="btn btn-primary btn-small" onclick="respondFriendRequest(\'' + r.id + '\',true)">Kabul</button> <button class="btn btn-ghost btn-small" onclick="respondFriendRequest(\'' + r.id + '\',false)">Reddet</button></div>').join('') : '<span class="tiny">Bekleyen istek yok.</span>';
+            }
+            async function addFriend() {
+                if (!sbUser) return showToast('Önce giriş yap.');
+                const username = slug($('friendUsername').value);
+                if (!username) return showToast('Kullanıcı adını yaz.');
+                if (username === slug(currentUser)) return showToast('Kendine istek gönderemezsin.');
+                const found = await sb.from('profiles').select('id,username').eq('username', username).maybeSingle();
+                if (found.error) return showToast(found.error.message);
+                if (!found.data) return showToast('Bu kullanıcı adı bulunamadı.');
+                const existing = await sb.from('friend_requests').select('id,status')
+                    .or('and(requester_id.eq.' + sbUser.id + ',addressee_id.eq.' + found.data.id + '),and(requester_id.eq.' + found.data.id + ',addressee_id.eq.' + sbUser.id + ')');
+                if (existing.error) return showToast(existing.error.message);
+                if ((existing.data || []).some(x => x.status === 'accepted')) return showToast('Bu kullanıcı zaten arkadaşın.');
+                if ((existing.data || []).some(x => x.status === 'pending')) return showToast('Bekleyen bir istek zaten var.');
+                const sent = await sb.from('friend_requests').insert({ requester_id: sbUser.id, addressee_id: found.data.id, status: 'pending' });
+                if (sent.error) return showToast(sent.error.message);
+                $('friendUsername').value = ''; $('friendStatus').textContent = 'İstek gönderildi: ' + found.data.username;
+                showToast('Arkadaşlık isteği gönderildi.'); await loadFriends();
+            }
+            async function respondFriendRequest(id, accept) {
+                const result = await sb.from('friend_requests').update({ status: accept ? 'accepted' : 'rejected', updated_at: new Date().toISOString() }).eq('id', id).eq('addressee_id', sbUser.id);
+                if (result.error) return showToast(result.error.message);
+                showToast(accept ? 'İstek kabul edildi.' : 'İstek reddedildi.'); await loadFriends();
+            }
             function generatePartyCode() {
                 const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
                 let code = '';
@@ -5126,90 +5088,58 @@ Sunucudan: { type: "project:update", project }</pre>
                 showToast('Parti kodun oluşturuldu: ' + code);
             }
             async function createParty(projectOverride=null) {
-                const pid = $('partyProject').value
-                  , p = projectOverride || getProjects().find(x => x.id === pid);
-                if (!p) {
-                    showToast('Önce bir proje oluştur.');
-                    return
-                }
-                if (!serverUrl()) {
-                    createLocalParty(p);
-                    return
-                }
+                if (!sbUser) return showToast('Oda açmak için giriş yapmalısın.');
+                const p = projectOverride || getProjects().find(x => x.id === $('partyProject').value);
+                if (!p) return showToast('Önce bir proje oluştur.');
                 try {
-                    const result = await apiPost('/api/party/create', {
-                        playerName: currentUser,
-                        project: p
-                    });
-                    if (!result.code || !result.roomId)
-                        throw new Error('Sunucu yanıtında code ve roomId bulunamadı.');
-                    showPartyCode(result.code, 'Oda oluşturuldu. Bu kodu arkadaşına gönder.');
-                    connectParty(result.roomId, p, result.code);
-                    showToast('Parti oluşturuldu!')
-                } catch (e) {
-                    showPartyCode('------', 'Parti oluşturulamadı: ' + e.message);
-                    showToast(e.message)
-                }
+                    const code = generatePartyCode();
+                    const { data, error } = await sb.rpc('create_game_room', { p_code: code, p_project: p });
+                    if (error) throw error;
+                    showPartyCode(data.code, 'Oda hazır. Kodu en fazla 3 arkadaşına gönder.');
+                    await activateRoom(data, p); showToast('4 kişilik oda oluşturuldu.');
+                } catch (e) { showToast(e.message || 'Oda oluşturulamadı.'); }
             }
             async function joinParty() {
+                if (!sbUser) return showToast('Odaya katılmak için giriş yapmalısın.');
                 const code = $('joinCode').value.trim().toUpperCase();
-                if (code.length < 4) {
-                    showToast('Geçerli parti kodunu yaz.');
-                    return
-                }
-                if (!serverUrl()) {
-                    const room = readLocalParties()[code];
-                    if (!room) {
-                        showToast('Bu kod bu tarayıcıda bulunamadı. Farklı cihazdan katılım için sunucu adresini ayarla.');
-                        return
-                    }
-                    room.players = [...new Set([...(room.players || []), currentUser])];
-                    const rooms = readLocalParties();
-                    rooms[code] = room;
-                    writeLocalParties(rooms);
-                    if (room.project) {
-                        const p = JSON.parse(JSON.stringify(room.project));
-                        p.sharedFrom = room.owner;
-                        p.name = (p.name || 'Arkadaşımın oyunu') + ' (Paylaşılan)';
-                        const list = getProjects();
-                        if (!list.some(x => x.id === p.id))
-                            list.unshift(p);
-                        putProjects(list);
-                        renderAll()
-                    }
-                    setActiveParty(room);
-                    $('activePartyText').textContent = 'Yerel test odasına katıldın. Gerçek cihazlar arası eşitleme için sunucu gerekir.';
-                    showToast('Parti koduyla odaya katıldın!');
-                    return
-                }
+                if (!/^[A-Z0-9]{6}$/.test(code)) return showToast('6 karakterli oda kodunu yaz.');
                 try {
-                    const result = await apiPost('/api/party/join', {
-                        code,
-                        playerName: currentUser
+                    const { data, error } = await sb.rpc('join_game_room', { p_code: code });
+                    if (error) throw error;
+                    $('joinCode').value = ''; await activateRoom(data, data.project); showToast('Odaya katıldın!');
+                } catch (e) { showToast(e.message || 'Odaya katılınamadı.'); }
+            }
+            async function activateRoom(room, project) {
+                if (roomChannel) { await sb.removeChannel(roomChannel); roomChannel = null; }
+                activeParty = { roomId: room.id, project: project || room.project, code: room.code, players: [], local: false };
+                $('activePartyPanel').classList.remove('hidden'); $('activePartyTitle').textContent = 'Oda ' + room.code;
+                $('activePartyText').textContent = 'Canlı bağlantı kuruluyor…';
+                await refreshRoomPlayers();
+                roomChannel = sb.channel('room:' + room.id, { config: { private: true, presence: { key: sbUser.id } } })
+                    .on('presence', { event: 'sync' }, () => {
+                        const state = roomChannel.presenceState(), names = [];
+                        Object.values(state).forEach(items => items.forEach(item => { if (item.username) names.push(item.username); }));
+                        activeParty.players = [...new Set(names)]; renderPartyPlayers();
+                    })
+                    .on('broadcast', { event: 'project:update' }, ({ payload }) => {
+                        if (payload?.project) { activeParty.project = payload.project; $('activePartyText').textContent = 'Oda projesi güncellendi.'; }
+                    })
+                    .subscribe(async status => {
+                        if (status === 'SUBSCRIBED') {
+                            await roomChannel.track({ username: currentUser, joined_at: new Date().toISOString() });
+                            $('activePartyText').textContent = 'Bağlantı kuruldu. Odada en fazla 4 oyuncu bulunabilir.';
+                            await refreshRoomPlayers();
+                            if (activeParty.project) await roomChannel.send({ type: 'broadcast', event: 'project:update', payload: { project: activeParty.project } });
+                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') $('activePartyText').textContent = 'Canlı bağlantı kurulamadı. Supabase Realtime ayarlarını kontrol et.';
                     });
-                    if (!result.roomId)
-                        throw new Error('Sunucu yanıtında roomId bulunamadı.');
-                    let p = result.project;
-                    if (p) {
-                        if (!p.id)
-                            p.id = makeId();
-                        p.name = (p.name || 'Arkadaşımın oyunu') + ' (Paylaşılan)';
-                        p.updatedAt = Date.now();
-                        const list = getProjects();
-                        const existing = list.findIndex(x => x.id === p.id);
-                        if (existing >= 0)
-                            list[existing] = p;
-                        else
-                            list.unshift(p);
-                        putProjects(list);
-                        renderAll()
-                    }
-                    connectParty(result.roomId, p || null, code);
-                    $('activePartyPanel').classList.remove('hidden');
-                    showToast('Partiye bağlandın!');
-                } catch (e) {
-                    showToast(e.message)
-                }
+            }
+            async function refreshRoomPlayers() {
+                if (!activeParty) return;
+                const members = await sb.from('game_room_players').select('user_id').eq('room_id', activeParty.roomId);
+                if (members.error) { $('activePartyText').textContent = members.error.message; return; }
+                const ids = (members.data || []).map(x => x.user_id);
+                const result = ids.length ? await sb.from('profiles').select('id,username').in('id', ids) : { data: [] };
+                activeParty.players = (result.data || []).map(x => x.username); renderPartyPlayers();
             }
             function connectParty(roomId, project, code) {
                 if (partySocket) {
@@ -5281,18 +5211,16 @@ Sunucudan: { type: "project:update", project }</pre>
                 }
             }
             function renderPartyPlayers() {
-                if (!activeParty)
-                    return;
-                $('partyPlayers').innerHTML = (activeParty.players || []).map( (n, i) => `<span class="tag">${i === 0 ? '● ' : ''}${escapeHtml(n)}</span>`).join('') || '<span class="tag">Oyuncu bekleniyor</span>'
+                if (!activeParty) return;
+                const names = activeParty.players || [];
+                $('partyPlayers').innerHTML = names.length ? names.map(n => '<span class="tag">● ' + escapeHtml(n) + '</span>').join('') : '<span class="tag">Oyuncu bekleniyor</span>';
             }
-            function leaveParty() {
-                if (partySocket) {
-                    partySocket.close();
-                    partySocket = null
-                }
-                activeParty = null;
+            async function leaveParty(showMessage=true) {
+                const old = activeParty; activeParty = null;
+                if (roomChannel) { await sb.removeChannel(roomChannel); roomChannel = null; }
+                if (old && sbUser) await sb.from('game_room_players').delete().eq('room_id', old.roomId).eq('user_id', sbUser.id);
                 $('activePartyPanel').classList.add('hidden');
-                showToast('Partiden ayrıldın')
+                if (showMessage) showToast('Odadan ayrıldın.');
             }
             async function copyPartyCode() {
                 const code = $('createdCode').textContent;
@@ -5326,21 +5254,18 @@ Sunucudan: { type: "project:update", project }</pre>
             );
 
             // İlk açılış / oturum kurtarma
-            function init() {
-                setupPlacementEditor();
-                const remembered = localStorage.getItem(LS.session);
-                if (remembered && accounts()[remembered]) {
-                    currentUser = remembered;
-                    $('authModal').classList.add('hidden');
-                    updateAccountUI();
-                    renderAll()
-                } else {
-                    $('authUsername').value = localStorage.getItem(LS.last) || '';
-                    $('authModal').classList.remove('hidden')
-                }
-                updateServerStatus();
-                draft = newDraft();
-                fillEditor();
+            async function init() {
+                setupPlacementEditor(); $('authUsername').closest('.field').classList.add('hidden');
+                updateServerStatus(); draft = newDraft(); fillEditor();
+                const { data } = await sb.auth.getSession();
+                if (data.session?.user) {
+                    try { await activateSupabaseUser(data.session.user); }
+                    catch (e) { authError('Profil yüklenemedi: ' + e.message); $('authModal').classList.remove('hidden'); }
+                } else $('authModal').classList.remove('hidden');
+                sb.auth.onAuthStateChange((event, session) => {
+                    if (event === 'SIGNED_IN' && session?.user && (!sbUser || sbUser.id !== session.user.id)) setTimeout(() => activateSupabaseUser(session.user).catch(e => authError(e.message)), 0);
+                    if (event === 'SIGNED_OUT') { sbUser = null; profileData = null; currentUser = ''; }
+                });
             }
             init();
         </script>
